@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Yangi yil Countdown — Boshidagidek</title>
+  <!-- Font Awesome (ikonalar) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root{
+      --accent:#ffd166;
+      --muted:rgba(255,255,255,0.7);
+    }
+    *{box-sizing:border-box;font-family:Inter,system-ui,Arial;margin:0}
+    html,body{height:100%;background:#071126;color:#fff}
+    .app{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px;position:relative;overflow:hidden}
+    /* panels */
+    .card{width:100%;max-width:980px;padding:26px;border-radius:16px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));box-shadow:0 18px 50px rgba(0,0,0,0.6);display:grid;grid-template-columns:1fr 360px;gap:20px}
+    @media(max-width:900px){.card{grid-template-columns:1fr}}
+    h1{font-size:26px;margin:0 0 8px}
+    p.lead{margin:0 0 18px;color:var(--muted)}
+    /* countdown */
+    .countdown{display:flex;gap:12px;flex-wrap:wrap}
+    .unit{background:rgba(255,255,255,0.03);padding:16px;border-radius:12px;min-width:96px;text-align:center}
+    .num{font-size:34px;font-weight:700}
+    .label{font-size:12px;color:var(--muted);margin-top:6px}
+    /* controls */
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+    button{background:transparent;border:1px solid rgba(255,255,255,0.08);padding:8px 12px;border-radius:10px;color:#fff;cursor:pointer}
+    button.active{border-color:var(--accent);box-shadow:0 6px 18px rgba(255,209,102,0.08)}
+    /* right */
+    .right{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px}
+    .wish{font-size:18px;margin:0 0 10px}
+    .wish-chooser{display:flex;gap:8px;flex-wrap:wrap}
+    .small{font-size:13px;color:var(--muted)}
+    /* backgrounds (classes applied to .app) */
+    .bg-party{background:radial-gradient(circle at 10% 20%, #2b2d42 0%, #0f172a 40%, #071126 100%)}
+    .bg-snow{background:linear-gradient(180deg,#071a2b,#041223)}
+    .bg-sunset{background:linear-gradient(180deg,#3b0b5f,#1d274a)}
+    /* snow & fireworks layers */
+    .snow{pointer-events:none;position:absolute;inset:0;z-index:5}
+    .snow div{position:absolute;top:-10px;width:8px;height:8px;background:rgba(255,255,255,0.95);border-radius:50%;opacity:0.9;animation:fall linear infinite}
+    @keyframes fall{to{transform:translateY(110vh);opacity:0.2}}
+    .fireworks{position:absolute;inset:0;pointer-events:none;z-index:6}
+    .firework{position:absolute;width:8px;height:8px;border-radius:50%;box-shadow:0 0 12px 6px rgba(255,200,50,0.12);opacity:0;animation:burst 900ms ease-out forwards}
+    @keyframes burst{0%{opacity:1;transform:scale(0)}50%{transform:scale(1.8)}100%{opacity:0;transform:scale(2.6)}}
+    footer{margin-top:14px;color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+  <div id="app" class="app bg-party">
+    <div class="snow" id="snow"></div>
+    <div class="fireworks" id="fireworks"></div>
+
+    <div class="card" role="main">
+      <div>
+        <h1>Yangi yilgacha qancha qoldi?</h1>
+        <p class="lead">Bu sahifa avtomatik ravishda keyingi 1-yanvarga qarab hisoblaydi — fon, qor va tilaklarni o'zgartiring.</p>
+
+        <div class="countdown" aria-live="polite">
+          <div class="unit">
+            <div class="num" id="days">0</div>
+            <div class="label">Kun</div>
+          </div>
+          <div class="unit">
+            <div class="num" id="hours">00</div>
+            <div class="label">Soat</div>
+          </div>
+          <div class="unit">
+            <div class="num" id="minutes">00</div>
+            <div class="label">Daqiqa</div>
+          </div>
+          <div class="unit">
+            <div class="num" id="seconds">00</div>
+            <div class="label">Soniya</div>
+          </div>
+        </div>
+
+        <div class="controls" aria-hidden="false">
+          <button id="toggleSnow" class="active"><i class="fa-solid fa-snowflake"></i> Qor</button>
+          <button id="bgParty" class="active"><i class="fa-solid fa-gift"></i> Bayram</button>
+          <button id="bgSunset"><i class="fa-solid fa-sun"></i> Quyosh botishi</button>
+          <button id="bgSnow"><i class="fa-solid fa-mountain-sun"></i> Tungi qor</button>
+          <button id="celebrate"><i class="fa-solid fa-fireworks"></i> Bayram</button>
+        </div>
+
+        <footer>Soat sizning mahalliy vaqtingizga mos.</footer>
+      </div>
+
+      <div class="right">
+        <p class="wish" id="wish">Yangi yilingiz bilan! Sizga baxt, sog'lik va muvaffaqiyat tilaymiz.</p>
+        <div class="wish-chooser">
+          <button data-wish="Yangi yilingiz muborak! Baxt va muvaffaqiyat tilaymiz.">Rasmiy</button>
+          <button data-wish="Qalbingizga tinchlik, xonadoningizga shodlik kelsin!">Dilbar</button>
+          <button data-wish="Yengi boshlanish, yangi g'alabalar! Happy New Year!">Qisqa</button>
+          <button data-wish="Sizga ajoyib sarguzashtlar va katta g'alabalar!">Do'stona</button>
+        </div>
+        <p class="small" style="margin-top:12px">Tilakni yozib yoki tugmalardan birini tanlab o'zgartiring.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Elements
+    const daysEl = document.getElementById('days');
+    const hoursEl = document.getElementById('hours');
+    const minutesEl = document.getElementById('minutes');
+    const secondsEl = document.getElementById('seconds');
+    const app = document.getElementById('app');
+    const snowWrap = document.getElementById('snow');
+    const fireworksWrap = document.getElementById('fireworks');
+    const wishEl = document.getElementById('wish');
+
+    // Next Jan 1 calculation
+    function getNextNewYear(){
+      const now = new Date();
+      return new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+    }
+    let target = getNextNewYear();
+
+    function pad(n){ return String(n).padStart(2,'0'); }
+
+    function updateCountdown(){
+      const now = new Date();
+      let diff = target - now;
+      if(diff <= 0){
+        // If it's New Year, briefly show fireworks then set next year
+        daysEl.textContent = '0';
+        hoursEl.textContent = '00';
+        minutesEl.textContent = '00';
+        secondsEl.textContent = '00';
+        triggerFireworks();
+        target = getNextNewYear();
+        return;
+      }
+      const sec = Math.floor(diff/1000);
+      const d = Math.floor(sec / (3600*24));
+      const h = Math.floor((sec % (3600*24)) / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      daysEl.textContent = d;
+      hoursEl.textContent = pad(h);
+      minutesEl.textContent = pad(m);
+      secondsEl.textContent = pad(s);
+    }
+
+    // Snow: create many snow dots with random left and speed
+    let snowOn = true;
+    function makeSnow(count=70){
+      snowWrap.innerHTML = '';
+      for(let i=0;i<count;i++){
+        const el = document.createElement('div');
+        const left = Math.random()*100;
+        const size = 4 + Math.random()*8;
+        const duration = 6 + Math.random()*10;
+        el.style.left = left + 'vw';
+        el.style.width = size+'px';
+        el.style.height = size+'px';
+        el.style.opacity = (0.4 + Math.random()*0.9).toFixed(2);
+        el.style.animationDuration = duration+'s';
+        el.style.animationDelay = (Math.random()*-20)+'s';
+        snowWrap.appendChild(el);
+      }
+    }
+
+    // Fireworks simple effect
+    function triggerFireworks(){
+      for(let i=0;i<12;i++){
+        const fw = document.createElement('div');
+        fw.className = 'firework';
+        fw.style.left = (10 + Math.random()*60) + '%';
+        fw.style.top = (10 + Math.random()*60) + '%';
+        fw.style.background = `hsl(${Math.floor(Math.random()*360)} 90% 60%)`;
+        fireworksWrap.appendChild(fw);
+        setTimeout(()=>fw.remove(),1200);
+      }
+    }
+
+    // Background controls
+    document.getElementById('toggleSnow').addEventListener('click', ()=>{
+      snowOn = !snowOn;
+      document.getElementById('toggleSnow').classList.toggle('active', snowOn);
+      snowWrap.style.display = snowOn ? 'block' : 'none';
+      if(snowOn) makeSnow(70);
+    });
+
+    document.getElementById('bgParty').addEventListener('click', ()=>{
+      app.className = 'app bg-party';
+      setActiveBg('bgParty');
+    });
+    document.getElementById('bgSunset').addEventListener('click', ()=>{
+      app.className = 'app bg-sunset';
+      setActiveBg('bgSunset');
+    });
+    document.getElementById('bgSnow').addEventListener('click', ()=>{
+      app.className = 'app bg-snow';
+      setActiveBg('bgSnow');
+    });
+    function setActiveBg(id){
+      ['bgParty','bgSunset','bgSnow'].forEach(i=>{
+        const b = document.getElementById(i);
+        if(b) b.classList.toggle('active', i===id);
+      });
+    }
+
+    document.getElementById('celebrate').addEventListener('click', triggerFireworks);
+
+    // Wish buttons
+    document.querySelectorAll('.wish-chooser button').forEach(b=>{
+      b.addEventListener('click', ()=> wishEl.textContent = b.dataset.wish );
+    });
+
+    // Init
+    makeSnow(70);
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // Respect reduced motion
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      document.querySelectorAll('.snow div').forEach(s => s.style.animationDuration = '18s');
+    }
+  </script>
+</body>
+</html>
